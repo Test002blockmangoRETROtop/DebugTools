@@ -75,7 +75,10 @@ public class DebugToolsMod {
 
         for (Block block : Block.REGISTRY) {
             ResourceLocation reg = block.getRegistryName();
-            if (reg != null) {
+            Item vanillaItem = Item.getItemFromBlock(block);
+
+            // Добавляем ТОЛЬКО те блоки, которых нет в обычном инвентаре (воздух, вода, лава, огонь, поршень в движении и т.д.)
+            if (reg != null && (vanillaItem == null || vanillaItem == Items.AIR)) {
                 String cleanName = reg.getResourceDomain() + "_" + reg.getResourcePath();
                 ItemHiddenBlock hiddenItem = new ItemHiddenBlock(block, cleanName);
                 HIDDEN_ITEMS.add(hiddenItem);
@@ -104,31 +107,19 @@ public class DebugToolsMod {
         );
 
         ModelResourceLocation eggModel = new ModelResourceLocation("minecraft:spawn_egg", "inventory");
-        for (int i = 0; i < 512; i++) {
+        for (int i = 0; 512 > i; i++) {
             ModelLoader.setCustomModelResourceLocation(DEBUG_SPAWN_EGG, i, eggModel);
         }
 
         ModelResourceLocation debugCubeModel = new ModelResourceLocation(new ResourceLocation(MODID, "debug_cube"), "inventory");
 
         for (ItemHiddenBlock item : HIDDEN_ITEMS) {
-            Block block = item.getTargetBlock();
-            ResourceLocation reg = block.getRegistryName();
-            Item vanillaItem = Item.getItemFromBlock(block);
-
-            for (int meta = 0; meta <= 15; meta++) {
-                if (vanillaItem != null && reg != null) {
-                    ModelLoader.setCustomModelResourceLocation(
-                        item,
-                        meta,
-                        new ModelResourceLocation(reg, "inventory")
-                    );
-                } else {
-                    ModelLoader.setCustomModelResourceLocation(
-                        item,
-                        meta,
-                        debugCubeModel
-                    );
-                }
+            for (int meta = 0; 15 >= meta; meta++) {
+                ModelLoader.setCustomModelResourceLocation(
+                    item,
+                    meta,
+                    debugCubeModel
+                );
             }
         }
     }
