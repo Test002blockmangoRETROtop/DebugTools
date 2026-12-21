@@ -36,7 +36,7 @@ public class ItemDebugSpawnEgg extends Item {
         setUnlocalizedName(DebugToolsMod.MODID + ".debug_spawn_egg");
         setHasSubtypes(true);
         setMaxDamage(0);
-        setCreativeTab(DebugToolsMod.ENTITIES_TAB);
+        setCreativeTab(DebugToolsMod.DEBUG_TAB);
     }
 
     public static List<ResourceLocation> getAllEntities() {
