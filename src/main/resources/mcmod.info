@@ -1,0 +1,11 @@
+[
+{
+  "modid": "debugtools",
+  "name": "Debug Tools",
+  "description": "Инструменты отладки: скрытые блоки, инспектор ID и атласов, разрушение любых блоков.",
+  "version": "1.0.0",
+  "mcversion": "1.12.2",
+  "url": "https://github.com",
+  "authorList": ["Test002blockmangoRETROtop"]
+}
+]
