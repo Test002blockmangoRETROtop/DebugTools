@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "debugtools:blocks/image_1764979172078"
+  }
+}
