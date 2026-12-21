@@ -48,7 +48,6 @@ public class ItemDebugSpawnEgg extends Item {
                     return a.toString().compareTo(b.toString());
                 }
             });
-            // Добавляем молнию отдельно, так как в 1.12.2 её нет в общем списке EntityList
             ResourceLocation lightning = new ResourceLocation("minecraft", "lightning_bolt");
             if (!cachedEntities.contains(lightning)) {
                 cachedEntities.add(lightning);
