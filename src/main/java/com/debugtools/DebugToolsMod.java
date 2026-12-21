@@ -1,5 +1,6 @@
 package com.debugtools;
 
+import com.debugtools.client.ClientTooltipHandler;
 import com.debugtools.commands.CommandGiveDebug;
 import com.debugtools.items.ItemDebugBreaker;
 import com.debugtools.items.ItemDebugInspector;
@@ -16,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -57,13 +59,6 @@ public class DebugToolsMod {
         }
     };
 
-    public static final CreativeTabs ENTITIES_TAB = new CreativeTabs("debugtools_entities_tab") {
-        @Override
-        public ItemStack getTabIconItem() {
-            return new ItemStack(Items.SPAWN_EGG);
-        }
-    };
-
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().registerAll(
@@ -77,7 +72,6 @@ public class DebugToolsMod {
             ResourceLocation reg = block.getRegistryName();
             Item vanillaItem = Item.getItemFromBlock(block);
 
-            // Добавляем ТОЛЬКО те блоки, которых нет в обычном инвентаре (воздух, вода, лава, огонь, поршень в движении и т.д.)
             if (reg != null && (vanillaItem == null || vanillaItem == Items.AIR)) {
                 String cleanName = reg.getResourceDomain() + "_" + reg.getResourcePath();
                 ItemHiddenBlock hiddenItem = new ItemHiddenBlock(block, cleanName);
@@ -130,6 +124,9 @@ public class DebugToolsMod {
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
+        if (event.getSide().isClient()) {
+            MinecraftForge.EVENT_BUS.register(ClientTooltipHandler.class);
+        }
     }
 
     @EventHandler
