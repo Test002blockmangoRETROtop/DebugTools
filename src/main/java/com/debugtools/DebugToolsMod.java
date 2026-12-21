@@ -3,11 +3,14 @@ package com.debugtools;
 import com.debugtools.commands.CommandGiveDebug;
 import com.debugtools.items.ItemDebugBreaker;
 import com.debugtools.items.ItemDebugInspector;
+import com.debugtools.items.ItemDebugSpawnEgg;
 import com.debugtools.items.ItemHiddenBlock;
+import com.debugtools.items.ItemTextureBrush;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -36,6 +39,8 @@ public class DebugToolsMod {
 
     public static final Item DEBUG_INSPECTOR = new ItemDebugInspector();
     public static final Item DEBUG_BREAKER = new ItemDebugBreaker();
+    public static final Item DEBUG_SPAWN_EGG = new ItemDebugSpawnEgg();
+    public static final Item TEXTURE_BRUSH = new ItemTextureBrush();
     public static final List<ItemHiddenBlock> HIDDEN_ITEMS = new ArrayList<>();
 
     public static final CreativeTabs DEBUG_TAB = new CreativeTabs("debugtools_tab") {
@@ -52,11 +57,20 @@ public class DebugToolsMod {
         }
     };
 
+    public static final CreativeTabs ENTITIES_TAB = new CreativeTabs("debugtools_entities_tab") {
+        @Override
+        public ItemStack getTabIconItem() {
+            return new ItemStack(Items.SPAWN_EGG);
+        }
+    };
+
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().registerAll(
             DEBUG_INSPECTOR,
-            DEBUG_BREAKER
+            DEBUG_BREAKER,
+            DEBUG_SPAWN_EGG,
+            TEXTURE_BRUSH
         );
 
         for (Block block : Block.REGISTRY) {
@@ -83,6 +97,16 @@ public class DebugToolsMod {
             0,
             new ModelResourceLocation("minecraft:diamond_pickaxe", "inventory")
         );
+        ModelLoader.setCustomModelResourceLocation(
+            TEXTURE_BRUSH,
+            0,
+            new ModelResourceLocation("minecraft:blaze_rod", "inventory")
+        );
+
+        ModelResourceLocation eggModel = new ModelResourceLocation("minecraft:spawn_egg", "inventory");
+        for (int i = 0; i < 512; i++) {
+            ModelLoader.setCustomModelResourceLocation(DEBUG_SPAWN_EGG, i, eggModel);
+        }
 
         ModelResourceLocation debugCubeModel = new ModelResourceLocation(new ResourceLocation(MODID, "debug_cube"), "inventory");
 
