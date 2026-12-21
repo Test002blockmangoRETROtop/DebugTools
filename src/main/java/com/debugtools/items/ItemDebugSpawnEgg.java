@@ -41,7 +41,7 @@ public class ItemDebugSpawnEgg extends Item {
 
     public static List<ResourceLocation> getAllEntities() {
         if (cachedEntities == null) {
-            cachedEntities = new ArrayList<>(EntityList.getEntityNameList());
+            cachedEntities = new ArrayList<ResourceLocation>(EntityList.getEntityNameList());
             Collections.sort(cachedEntities, new Comparator<ResourceLocation>() {
                 @Override
                 public int compare(ResourceLocation a, ResourceLocation b) {
@@ -59,10 +59,73 @@ public class ItemDebugSpawnEgg extends Item {
     @Nullable
     public static ResourceLocation getEntityByIndex(int index) {
         List<ResourceLocation> list = getAllEntities();
-        if (index >= 0 && index  items) {
+        if (index >= 0 && list.size() > index) {
+            return list.get(index);
+        }
+        return null;
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        int index = stack.getMetadata();
+        ResourceLocation entityId = getEntityByIndex(index);
+        if (entityId != null) {
+            return TextFormatting.AQUA + "#" + index + " " + TextFormatting.WHITE + "Spawn: " + entityId.toString();
+        }
+        return "Debug Spawn Egg #" + index;
+    }
+
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
         if (this.isInCreativeTab(tab)) {
             List<ResourceLocation> list = getAllEntities();
-            for (int i = 0; i  tooltip, ITooltipFlag flagIn) {
+            for (int i = 0; list.size() > i; i++) {
+                items.add(new ItemStack(this, 1, i));
+            }
+        }
+    }
+
+    @Override
+    public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+        ItemStack stack = player.getHeldItem(hand);
+        int index = stack.getMetadata();
+        ResourceLocation entityId = getEntityByIndex(index);
+
+        if (entityId == null) {
+            return EnumActionResult.FAIL;
+        }
+
+        if (!world.isRemote) {
+            BlockPos spawnPos = pos.offset(facing);
+            double x = spawnPos.getX() + 0.5D;
+            double y = spawnPos.getY();
+            double z = spawnPos.getZ() + 0.5D;
+
+            try {
+                if (entityId.toString().equals("minecraft:lightning_bolt")) {
+                    world.addWeatherEffect(new EntityLightningBolt(world, x, y, z, false));
+                } else {
+                    Entity entity = EntityList.createEntityByIDFromName(entityId, world);
+                    if (entity != null) {
+                        entity.setLocationAndAngles(x, y, z, player.rotationYaw, 0.0F);
+                        world.spawnEntity(entity);
+                    } else {
+                        player.sendStatusMessage(new TextComponentString(TextFormatting.RED + "Не удалось создать сущность: " + entityId), true);
+                        return EnumActionResult.FAIL;
+                    }
+                }
+            } catch (Exception e) {
+                player.sendStatusMessage(new TextComponentString(TextFormatting.RED + "Ошибка призыва: " + e.getMessage()), true);
+                return EnumActionResult.FAIL;
+            }
+        }
+
+        return EnumActionResult.SUCCESS;
+    }
+
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void addInformation(ItemStack stack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         int index = stack.getMetadata();
         ResourceLocation entityId = getEntityByIndex(index);
         tooltip.add(TextFormatting.GRAY + "Порядковый номер: " + TextFormatting.YELLOW + index);
