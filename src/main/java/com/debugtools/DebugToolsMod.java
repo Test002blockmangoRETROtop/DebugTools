@@ -1,12 +1,16 @@
 package com.debugtools;
 
+import com.debugtools.commands.CommandGiveDebug;
 import com.debugtools.items.ItemDebugBreaker;
 import com.debugtools.items.ItemDebugInspector;
+import com.debugtools.items.ItemHiddenBlock;
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.event.RegistryEvent;
@@ -15,9 +19,13 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mod(modid = DebugToolsMod.MODID, name = DebugToolsMod.NAME, version = DebugToolsMod.VERSION)
 @EventBusSubscriber(modid = DebugToolsMod.MODID)
@@ -28,11 +36,19 @@ public class DebugToolsMod {
 
     public static final Item DEBUG_INSPECTOR = new ItemDebugInspector();
     public static final Item DEBUG_BREAKER = new ItemDebugBreaker();
+    public static final List<ItemHiddenBlock> HIDDEN_ITEMS = new ArrayList<>();
 
     public static final CreativeTabs DEBUG_TAB = new CreativeTabs("debugtools_tab") {
         @Override
         public ItemStack getTabIconItem() {
             return new ItemStack(Blocks.COMMAND_BLOCK);
+        }
+    };
+
+    public static final CreativeTabs HIDDEN_BLOCKS_TAB = new CreativeTabs("debugtools_hidden_tab") {
+        @Override
+        public ItemStack getTabIconItem() {
+            return new ItemStack(Blocks.BARRIER);
         }
     };
 
@@ -42,6 +58,16 @@ public class DebugToolsMod {
             DEBUG_INSPECTOR,
             DEBUG_BREAKER
         );
+
+        for (Block block : Block.REGISTRY) {
+            ResourceLocation reg = block.getRegistryName();
+            if (reg != null) {
+                String cleanName = reg.getResourceDomain() + "_" + reg.getResourcePath();
+                ItemHiddenBlock hiddenItem = new ItemHiddenBlock(block, cleanName);
+                HIDDEN_ITEMS.add(hiddenItem);
+                event.getRegistry().register(hiddenItem);
+            }
+        }
     }
 
     @SideOnly(Side.CLIENT)
@@ -57,6 +83,30 @@ public class DebugToolsMod {
             0,
             new ModelResourceLocation("minecraft:diamond_pickaxe", "inventory")
         );
+
+        ModelResourceLocation debugCubeModel = new ModelResourceLocation(new ResourceLocation(MODID, "debug_cube"), "inventory");
+
+        for (ItemHiddenBlock item : HIDDEN_ITEMS) {
+            Block block = item.getTargetBlock();
+            ResourceLocation reg = block.getRegistryName();
+            Item vanillaItem = Item.getItemFromBlock(block);
+
+            for (int meta = 0; meta <= 15; meta++) {
+                if (vanillaItem != null && reg != null) {
+                    ModelLoader.setCustomModelResourceLocation(
+                        item,
+                        meta,
+                        new ModelResourceLocation(reg, "inventory")
+                    );
+                } else {
+                    ModelLoader.setCustomModelResourceLocation(
+                        item,
+                        meta,
+                        debugCubeModel
+                    );
+                }
+            }
+        }
     }
 
     @EventHandler
@@ -65,5 +115,10 @@ public class DebugToolsMod {
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
+    }
+
+    @EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandGiveDebug());
     }
 }
